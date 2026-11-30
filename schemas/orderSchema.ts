@@ -11,3 +11,10 @@ export const orderIdSchema = object({
     .matches(/^[A-Za-z0-9]+$/, "Id de orden inválido")
     .required(),
 });
+
+export const paymentNotificationSchema = object({
+  type: string().required(),
+  paymentId: string()
+    .matches(/^\d+$/, "Id de pago inválido")
+    .required(),
+});

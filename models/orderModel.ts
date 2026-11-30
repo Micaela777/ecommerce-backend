@@ -14,6 +14,7 @@ export type OrderData = {
   productName: string;
   amount: number;
   status: "pending" | "paid";
+  paymentId?: string;
   createdAt: Date;
 };
 
@@ -52,5 +53,22 @@ export class Order {
     return snap.docs
       .map(toOrder)
       .sort((a, b) => b.data.createdAt.getTime() - a.data.createdAt.getTime());
+  }
+
+  async markAsPaid(paymentId: string) {
+    const ref = collection.doc(this.id);
+
+    const changed = await firestore.runTransaction(async (transaction) => {
+      const snap = await transaction.get(ref);
+      if (snap.data()?.status === "paid") return false;
+      transaction.update(ref, { status: "paid", paymentId, paidAt: new Date() });
+      return true;
+    });
+
+    if (changed) {
+      this.data.status = "paid";
+      this.data.paymentId = paymentId;
+    }
+    return changed;
   }
 }

@@ -1,7 +1,9 @@
-import { createOrderSchema, orderIdSchema } from "../schemas/orderSchema";
+import { createOrderSchema, orderIdSchema, paymentNotificationSchema } from "../schemas/orderSchema";
 import { Product } from "../models/productModel";
 import { Order } from "../models/orderModel";
-import { createPaymentUrl } from "../lib/mercadopago";
+import { User } from "../models/userModel";
+import { createPaymentUrl, getPayment } from "../lib/mercadopago";
+import { sendPaymentConfirmation, sendInternalNotice } from "../lib/resend";
 
 export async function createOrder(userId: string, query: unknown) {
   const { productId } = await createOrderSchema.validate(query);
@@ -45,4 +47,33 @@ export async function getOrder(userId: string, query: unknown) {
   if (!order || order.data.userId !== userId) return null;
 
   return toPublicOrder(order);
+}
+
+export async function processPaymentNotification(input: unknown) {
+  const { type, paymentId } = await paymentNotificationSchema.validate(input);
+  if (type !== "payment") return;
+
+  const payment = await getPayment(paymentId);
+  console.log("IPN:", paymentId, payment.status, payment.orderId);
+  if (payment.status !== "approved" || !payment.orderId) return;
+
+  const order = await Order.findById(payment.orderId);
+  if (!order || order.data.amount !== payment.amount) return;
+
+  const changed = await order.markAsPaid(paymentId);
+  if (!changed) return;
+
+  const user = await User.findById(order.data.userId);
+  const info = {
+    orderId: order.id,
+    productName: order.data.productName,
+    amount: order.data.amount,
+  };
+
+  try {
+    if (user) await sendPaymentConfirmation(user.data.email, info);
+    await sendInternalNotice({ ...info, userEmail: user?.data.email ?? "desconocido" });
+  } catch (error) {
+    console.error("No se pudo enviar un aviso del pago:", error);
+  }
 }

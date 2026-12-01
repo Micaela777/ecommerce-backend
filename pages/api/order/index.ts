@@ -12,8 +12,11 @@ async function handler(
   }
 
   const result = await createOrder(userId, { productId: req.query.productId });
-  if (!result) {
+  if (result === null) {
     return res.status(404).json({ error: "Producto no encontrado" });
+  }
+  if (result === "out_of_stock") {
+    return res.status(409).json({ error: "Producto sin stock" });
   }
 
   res.status(201).json(result);

@@ -10,6 +10,7 @@ export async function createOrder(userId: string, query: unknown) {
 
   const product = await Product.findById(productId);
   if (!product) return null;
+  if (!product.inStock) return "out_of_stock" as const;
 
   if (typeof product.price !== "number") {
     throw new Error("El producto no tiene precio");

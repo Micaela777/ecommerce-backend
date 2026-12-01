@@ -19,6 +19,7 @@ function toDetailedProduct(hit: Record<string, any>) {
     price: hit["Unit cost"],
     description: hit.Description,
     images: (hit.Images ?? []).map((image: any) => image.url),
+    inStock: Boolean(hit.inStock),
     materials: hit.Materials,
     size: hit["Size (WxLxH)"],
     color: hit.Color,
@@ -30,7 +31,9 @@ export class Product {
     const { client, indexName } = getAlgolia();
 
     const { results } = await client.search({
-      requests: [{ indexName, query: q, offset, length: limit }],
+      requests: [
+        { indexName, query: q, offset, length: limit, filters: "inStock:true" },
+      ],
     });
 
     const result = results[0];

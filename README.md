@@ -1,5 +1,7 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+Postman Documentation: https://documenter.getpostman.com/view/25318312/2sBYPwZYNt
+
 ## Getting Started
 
 First, run the development server:

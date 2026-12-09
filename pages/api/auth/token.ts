@@ -21,5 +21,3 @@ export default async function handler(req: NextApiRequest,res: NextApiResponse) 
     res.status(500).json({ error: "Error interno" });
   }
 }
-
-// "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIwNHlwdjhKM1lDd2NIUXlRMzB6bSIsImlhdCI6MTc5MTY3NzA4MywiZXhwIjoxNzkyMjgxODgzfQ.6ycZHIZ5nQIoVWwo-Nvilux4bjc_2HIOxl3KB3onM-w"

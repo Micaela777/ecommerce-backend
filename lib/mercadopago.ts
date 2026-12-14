@@ -11,6 +11,17 @@ function getNotificationUrl() {
   return base ? `${base}/api/ipn/mercadopago` : undefined;
 }
 
+function getBackUrls() {
+  const base = process.env.FRONT_URL;
+  if (!base) return undefined;
+
+  const thanks = `${base}/thanks`;
+  return {
+    back_urls: { success: thanks, pending: thanks, failure: thanks },
+    auto_return: base.startsWith("https://") ? ("approved" as const) : undefined,
+  };
+}
+
 export async function createPaymentUrl(order: {
   orderId: string;
   title: string;
@@ -29,6 +40,7 @@ export async function createPaymentUrl(order: {
       ],
       external_reference: order.orderId,
       notification_url: getNotificationUrl(),
+      ...getBackUrls(),
     },
   });
 
